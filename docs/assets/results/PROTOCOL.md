@@ -4,7 +4,29 @@ This website's `assets/results/` stores the current numerical evidence snapshot.
 previously completed research experiments, not new measurements from the
 source-release CPU tests. Positive, neutral and negative rows are retained.
 
-## Core Comparison
+## Matched-Budget Motion Study
+
+[The 12-motion study](motion-study/four_methods.md) holds the reference,
+warmstart, 3,000 PPO continuation updates and six checkpoint-selection slots
+fixed across BeyondMimic (MjLab), Static Search and MimicX. Two training seeds
+and three held-out evaluations per seed and initialization condition give
+144 evaluations per trained method. Released SONIC runs on the same motion
+references, with three evaluations per initialization condition and no
+task-specific training, for 72 evaluations. See the
+[training and evaluation protocol](../../CONFIRMATION.md).
+
+### Broad Jump Selection Trace
+
+In the seed-101 selection trace, the parent executed 39--40 of 336 steps
+across repeated trials. The first stage focused practice around the failure
+and adjusted core-position and velocity tracking. The 500-update checkpoint
+completed all 336 steps in each selection repeat and became the second-stage
+parent. The retained checkpoint after 1,000 second-stage updates improved
+tracking while preserving the full jump. This trace describes checkpoint
+selection; the held-out Broad Jump results are in the
+[task-level results](motion-study/all_tasks.csv).
+
+## Four-Video Component Study
 
 Four tasks (Tennis Swing, Football Juggling, Dance Sequence, Kung Fu Sequence),
 four methods, three continuation seeds and three evaluation seeds give 48
@@ -36,9 +58,13 @@ cohort. Component methods can outperform the protected output on particular
 tasks; all four method rows are published in the CSV, not only the selected
 examples above.
 
-Input preparation is part of the evaluated pipeline. Methods using a repaired
-reference are evaluated against that registered reference; these results do
-not substitute for a shared-original-reference fidelity evaluation.
+Each control runs one 250-update continuation; MimicX evaluates three
+250-update candidates from the same warmstart. All methods use the original
+Tennis and Football references. MimicX uses repaired Dance and Kung Fu
+references, including for incumbent evaluation; other methods use the
+originals. The reported errors use the evaluation reference for each method.
+The four-video results are separate from both the matched-budget motion
+study and later selected rollout videos on the site.
 
 ## Metric Definitions
 
@@ -66,7 +92,8 @@ video reconstruction. See the cohort labels in the files.
 
 ## Direct Policy Comparison
 
-`direct_policy_comparison.csv` is the paper's current clock-audited comparison:
+`direct_policy_comparison.csv` reports an earlier same-reference comparison,
+distinct from the displayed rollout videos and the 12-motion study.
 42 eligible recordings use a common reference within each task. Six recordings
 with a different reference are not pooled into these comparisons. The Tennis
 panel uses the same 518-frame reference at 50 Hz for all four methods, without
@@ -74,7 +101,8 @@ resets. Trained trackers use three continuation seeds; released SONIC uses
 three executions. BeyondMimic is evaluated through its MjLab implementation,
 with 250 continuation iterations from the task warmstart; MimicX uses the
 frozen verified output. The direct comparison measures execution quality,
-while the core matrix separately controls continuation budgets.
+with the shared reference and evaluation clock; it does not match training
+budgets.
 
 Body error here is mean root-local FK distance over 14 common tracked bodies.
 It is distinct from the core worst-body tracking metric. Graphs show means
@@ -87,10 +115,11 @@ The older released-policy adapter aggregate remains in
 `collision_scene_results.csv` contains all five paper tasks. Each uses a shared
 3,000-iteration warmstart followed by matched 3,000-iteration fixed or refined
 continuation, one training seed and three evaluation seeds. Completion is
-9/15 for Fixed Reference and 12/15 for MimicX. Body/root p95 reductions are
-computed from paired common pre-first-failure prefixes, then averaged over
-evaluation seeds. Parkour remains incomplete in both methods. This cohort is
-reported separately from the four-task core experiment.
+9/15 for Fixed Reference and 12/15 for MimicX. Forest Traversal improves
+from 0/3 to 3/3 complete 404-step runs. Body/root p95 reductions use the
+common pre-failure prefix for each pair, then average over evaluation seeds.
+The site's Parkour video is a separate MimicX + MPC demonstration, not a
+completion in this cohort. Stair Descent is also a separate demonstration.
 
 ## Website Figures
 
