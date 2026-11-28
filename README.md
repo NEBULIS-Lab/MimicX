@@ -95,15 +95,15 @@ Physics training and evaluation additionally use the
 
 | Goal | Start here |
 | :--- | :--- |
-| **Run a released policy** | [Download and verify a paired policy/reference](docs/DEMONSTRATIONS.md), then evaluate with the pinned runtime. |
-| **Continue or record a policy** | Use [checkpoint continuation](docs/CONTINUATION.md) and [camera/contact-aware recording](docs/RECORDING_AND_CONTACT.md). |
-| **Learn a skill from a new video** | Follow [video reconstruction, retargeting and tracking](docs/QUICKSTART.md). |
-| **Refine an existing policy** | Create a manifest and [run or resume AutoRefine](docs/QUICKSTART.md#autorefine). |
-| **Reproduce MimicX experiments** | Select task inputs and the corresponding protocol in the [reproduction guide](docs/REPRODUCIBILITY.md). |
+| **Run a released policy** | [Download and verify one paired policy and reference](docs/DEMONSTRATIONS.md), then evaluate with the pinned runtime. |
+| **Train and refine from video** | Follow [video reconstruction, retargeting, warmstart training and AutoRefine](docs/QUICKSTART.md). |
+| **Inspect the refinement loop on CPU** | [Run the two-round walkthrough](docs/QUICKSTART.md#cpu-walkthrough) to see how repeated execution determines the next training checkpoint. |
+| **Reproduce the 12-motion comparison** | Follow the [matched-budget protocol](docs/CONFIRMATION.md), with shared warmstarts, six selection slots and held-out evaluation. |
+| **Check HLoop decisions on CPU** | [Compare scheduling modes on the same workload](docs/HLOOP.md#cpu-parity-check). |
 | **Use the optional Isaac backend** | Follow the isolated [Isaac Lab setup and motion conversion](docs/ISAAC.md); see its current runtime validation scope. |
-| **Compare trackers on additional motions** | Audit [motion inputs](docs/MOTION_STUDY.md) or prepare a [larger grouped cohort](docs/MOTION_SCALEUP.md), then run the [matched-budget study](docs/MOTION_STUDY_EXECUTION.md). |
-| **Run the 12-motion comparison** | Follow the [matched-budget protocol](docs/CONFIRMATION.md), with shared warmstarts, feedback-guided continuation and held-out evaluation. |
-| **Evaluate continuous multi-phase motion** | Audit the real source window, reset-free coverage and declared stages using [continuous-motion evaluation](docs/LONG_MOTIONS.md). |
+
+See the [reproduction guide](docs/REPRODUCIBILITY.md) for other protocols,
+including the original four-video study and workflows for new motion cohorts.
 
 GPU entry points use the compute allocation provided by your environment.
 Device IDs are process-visible indices; launchers preserve inherited GPU

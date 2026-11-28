@@ -35,6 +35,19 @@ The numerical snapshot includes five repeats of each executor over the fixed
 rollout/diagnosis workload. HLoop approaches bulk-synchronous throughput while
 supporting dependency-ready execution; see [results](assets/results/PROTOCOL.md).
 
+## CPU Parity Check
+
+With the development extra installed, run the deterministic job fixture to
+check that sequential, dependency-ready and bulk-synchronous execution
+preserve the output and selection. This requires no GPU and does not measure
+the speedup of the physical feedback workload.
+
+```bash
+python -m pytest -q \
+  tests/runtime/test_hloop.py::test_e0_has_exact_candidate_and_selection_parity \
+  tests/runtime/test_hloop_baselines.py::test_bulk_sync_has_exact_e0_output_parity
+```
+
 ## Frozen Paper Workload
 
 First follow [paper input configuration](REPRODUCIBILITY.md). The resulting

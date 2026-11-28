@@ -42,6 +42,7 @@ def write_loop_manifest(
     executable_runtime: bool = False,
     timestamp_checkpoint_dirs: bool = False,
     fail_repeated_training: bool = False,
+    two_round_demo: bool = False,
 ) -> Path:
     motion = tmp_path / "motion.npz"
     incumbent_checkpoint = tmp_path / "incumbent.pt"
@@ -79,6 +80,7 @@ checkpoint.write_text(args.__dict__["agent.run_name"])
             """\
 import argparse
 import json
+import os
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
@@ -89,7 +91,11 @@ parser.add_argument("--steps", type=int, required=True)
 parser.add_argument("--seed", type=int, required=True)
 args, _ = parser.parse_known_args()
 name = args.checkpoint_file.read_text()
-if "auto_01_" in name:
+if os.environ["MIMICX_TEST_TWO_ROUND_DEMO"] == "1" and "_iter001_" in name:
+    done, first_failure, body, reward = 1, 55, 0.18, 2.0
+elif os.environ["MIMICX_TEST_TWO_ROUND_DEMO"] == "1" and "auto_01_" in name:
+    done, first_failure, body, reward = 1, 90, 0.19, 1.4
+elif "auto_01_" in name:
     done, first_failure, body, reward = 0, args.steps + 1, 0.19, 1.4
 elif "auto_02_" in name:
     done, first_failure, body, reward = 1, 60, 0.23, 1.2
@@ -161,6 +167,7 @@ args.step_metrics_output.write_text("\\n".join(rows) + "\\n")
                 "MIMICX_TEST_FAIL_REPEATED_TRAINING": (
                     "1" if fail_repeated_training else "0"
                 ),
+                "MIMICX_TEST_TWO_ROUND_DEMO": "1" if two_round_demo else "0",
             },
         },
         "search": {
@@ -307,6 +314,44 @@ def test_execute_runs_full_candidate_cycle_and_stops_on_strict_success(tmp_path:
     train_logs = sorted((run_dir / "iterations" / "iter_000" / "logs").glob("train_*.log"))
     assert train_logs
     assert all("--agent.seed 202" in path.read_text(encoding="utf-8") for path in train_logs)
+
+
+def test_two_round_cpu_walkthrough(tmp_path: Path) -> None:
+    """Run the real coordinator with deterministic training and rollout stubs."""
+    manifest = load_loop_manifest(write_loop_manifest(
+        tmp_path, candidate_frontier=90, candidate_body=0.19,
+        executable_runtime=True, two_round_demo=True,
+    ))
+    run_dir = tmp_path / "walkthrough"
+    ClosedLoopCoordinator(manifest, run_dir).execute()
+    iterations = run_dir / "iterations"
+    first = iterations / "iter_000"
+    second = iterations / "iter_001"
+    diagnosis = json.loads((first / "failure/failure_report.json").read_text())
+    window = diagnosis["failure_windows"][0]["window"]
+    assert window[0] <= 70 <= window[1]
+    accepted = json.loads((first / "selection.json").read_text())
+    rejected = json.loads((second / "selection.json").read_text())
+    assert accepted["decision"]["accepted"]
+    assert not rejected["decision"]["accepted"]
+    parent_id = accepted["decision"]["selected_id"]
+    assert rejected["decision"]["selected_id"] == parent_id
+    candidates = json.loads((first / "candidates/candidate_matrix.json").read_text())
+    selected = next(c for c in candidates["candidates"] if c["id"] == parent_id)
+    next_matrix = json.loads((second / "candidates/candidate_matrix.json").read_text())
+    assert next_matrix["load_run"] == selected["run_name"]
+    assert Path(next_matrix["base_checkpoint"]).parent.name == selected["run_name"]
+    next_manifest = json.loads((second / "iteration_manifest.json").read_text())
+    train_commands = [c["argv"] for c in next_manifest["commands"] if "/train_" in c["id"]]
+    assert len(train_commands) == 3
+    assert all(argv[argv.index("--agent.load-run") + 1] == selected["run_name"]
+               for argv in train_commands)
+    assert all(c["median_reward"] > rejected["incumbent"]["median_reward"]
+               for c in rejected["candidates"])
+    print(f"Simulated telemetry, real AutoRefine logic: failure at 70; practice window {window}.")
+    print(f"Accepted {selected['hypothesis']} (frontier 70 to 90); it trained the next round.")
+    print("Rejected higher-reward proposals (frontier 90 to 55); retained the accepted parent.")
+    print(f"Diagnosis, supervision patches, and selection records: {iterations}")
 
 
 def test_execute_discovers_mjlab_timestamp_prefixed_checkpoint_dirs(

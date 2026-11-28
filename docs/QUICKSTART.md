@@ -10,6 +10,24 @@ Run commands from the repository root unless a subshell changes directory.
 Complete [dependency setup](../dependencies/README.md) first. All GPU operations
 below require an allocated GPU in your execution environment.
 
+## CPU Walkthrough
+
+From the source checkout, install the development extra with
+`python -m pip install -e '.[dev]'` and run:
+
+```bash
+python -m pytest -q -s tests/autorefine/test_closed_loop.py::test_two_round_cpu_walkthrough
+```
+
+The real coordinator diagnoses a failure window, generates supervision
+patches, verifies each candidate over three repeat seeds and accepts a checkpoint
+that extends execution. The second round trains from that checkpoint and retains
+it when higher-reward candidates fail earlier. The command prints the decisions
+and the temporary directory containing the diagnostics, patches and training
+arguments. Training and rollout telemetry in this example are simulated for the
+test; no simulator, GPU, model downloads or physical performance measurements
+are involved. The video workflow below uses a trained policy and real rollouts.
+
 ## Paths
 
 ```bash
@@ -117,6 +135,10 @@ creating a new manifest. Multi-device IDs are local visible indices; one
 candidate training job uses one device and same-device jobs are serialized.
 
 ## Controlled Comparisons
+
+For the 12-motion matched-budget study, use the dedicated
+[confirmation preparation command](CONFIRMATION.md#prepare-at-the-destination).
+The matrix below is for the single-task component protocol instead.
 
 `scripts/autorefine/launch_paper_matrix.py` expands task, method and seed
 manifests and provides resumable individual jobs. Run `--help` for its

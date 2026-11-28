@@ -92,34 +92,19 @@ locations and retaining the dataset's common protocol:
 ```
 
 This CPU-only preparation runs from the source checkout. Its output contract
-and campaign directory must be new; no simulator or Torch is imported.
-The runtime JSON must not belong to an existing run.
+and campaign are written to a new directory; the input manifest and unfrozen
+runtime JSON stay unchanged. No simulator or Torch is imported and no jobs run.
 
 ```bash
-python - /path/to/manifest.json /path/to/runtime.json /path/to/freeze.json /path/to/campaign <<'PY'
-import json
-import sys
-from pathlib import Path
-from mimicx.experiments.motion_study import digest, prepare
-from mimicx.experiments.motion_study_confirmation import (
-    build_confirmation_contract, verify_confirmation_contract,
-)
-
-manifest, runtime_path, freeze_path, output = map(Path, sys.argv[1:])
-if freeze_path.exists() or output.exists():
-    raise SystemExit("Use new freeze and campaign paths")
-build_confirmation_contract(manifest, runtime_path, freeze_path)
-runtime = json.loads(runtime_path.read_text())
-runtime["confirmation_contract"] = str(freeze_path.resolve())
-runtime["confirmation_contract_sha256"] = digest(freeze_path)
-runtime_path.write_text(json.dumps(runtime, indent=2) + "\n")
-campaign = prepare(manifest, runtime_path, output)
-verify_confirmation_contract(campaign)
-assert len(campaign["jobs"]) == 96
-print("Prepared and verified 96 jobs; none executed")
-PY
-python scripts/experiments/motion_study.py jobs --campaign /path/to/campaign/campaign.json
+python scripts/reproduction/prepare_confirmation.py \
+  --manifest /path/to/manifest.json --runtime /path/to/runtime.json \
+  --output runs/confirmation
+python scripts/experiments/motion_study.py jobs \
+  --campaign runs/confirmation/campaign/campaign.json
 ```
+
+The command reports 96 prepared jobs and zero executed jobs. Keep the generated
+`runtime.frozen.json` and `freeze.json` alongside the campaign.
 
 Preparation and execution verify the external contract's hash and complete
 normalized payload: source closure, reference/manifest identities, task records,
@@ -134,10 +119,10 @@ compute resources, invoke one declared job in the prepared tracking environment:
 
 ```bash
 python scripts/experiments/motion_study.py run \
-  --campaign /path/to/campaign/campaign.json --task TASK_ID \
+  --campaign runs/confirmation/campaign/campaign.json --task TASK_ID \
   --seed 101 --backend mjlab --method warmstart
 python scripts/experiments/motion_study.py resume \
-  --campaign /path/to/campaign/campaign.json --task TASK_ID \
+  --campaign runs/confirmation/campaign/campaign.json --task TASK_ID \
   --seed 101 --backend mjlab --method mimicx
 ```
 
@@ -150,6 +135,14 @@ Legacy `joint_neutral_v4`, `joint_precision_v5` and `joint_adaptive_precision_v6
 remain development-only. The legacy protocol still defaults to 10+10 confirmation
 holdouts and three training seeds; only the explicit frozen route selects the
 reduced protocol. Do not change these historical defaults to replay this campaign.
+
+## Collect Results
+
+Use the [confirmation report workflow](SONIC_STUDY.md#four-method-tables) to
+assemble the saved holdout evidence and compatible released SONIC evaluations.
+The collector reads existing results; it does not execute or retry policies.
+Each trained method contributes 144 held-out evaluations; SONIC contributes 72
+without per-task continuation.
 
 ## CPU Validation
 

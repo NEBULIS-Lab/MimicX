@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 
@@ -35,22 +36,47 @@ def test_documented_freeze_example_prepares_without_runtime_imports(inputs, tmp_
     runtime = study.read(runtime_path)
     for name in ("backend_root", "python", "common_model_xml", "device", "num_envs"):
         runtime_example[name] = runtime[name]
+    runtime_example["common_model_xml"] = Path(runtime["common_model_xml"]).name
     study.save_json(runtime_path, runtime_example)
+    original = runtime_path.read_bytes()
+    from mimicx.experiments.motion_study_confirmation import build_confirmation_contract
+    expected = build_confirmation_contract(manifest, runtime_path)
     blocks = [part.split("```", 1)[0] for part in text.split("```bash\n")[1:]]
     for block in blocks:
         subprocess.run(["bash", "-n"], input=block, text=True, check=True, capture_output=True)
-    script = blocks[0].split("<<'PY'\n", 1)[1].split("\nPY", 1)[0]
-    script += '\nassert not {"torch", "mjlab", "mujoco", "isaaclab", "isaacsim"}.intersection(sys.modules)\n'
-    freeze_path, output = tmp_path / "documented-freeze.json", tmp_path / "documented-campaign"
-    command = [sys.executable, "-", str(manifest), str(runtime_path), str(freeze_path), str(output)]
-    result = subprocess.run(command, input=script, text=True, capture_output=True, cwd=root)
-    assert result.returncode == 0, result.stderr
-    assert "Prepared and verified 96 jobs; none executed" in result.stdout
-    data = study.read(output / "campaign.json")
+    output = tmp_path / "documented-campaign"
+    path = output / "campaign/campaign.json"
+    substitutions = {
+        "/path/to/manifest.json": str(manifest),
+        "/path/to/runtime.json": str(runtime_path),
+        "runs/confirmation": str(output),
+        "runs/confirmation/campaign/campaign.json": str(path),
+    }
+    prepare, jobs = [
+        [substitutions.get(word, word) for word in shlex.split(line)][1:]
+        for line in blocks[0].replace("\\\n", "").splitlines() if line.strip()
+    ]
+    script = """
+import runpy
+import sys
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+assert not {"torch", "mjlab", "mujoco", "isaaclab", "isaacsim"}.intersection(sys.modules)
+"""
+    command = [sys.executable, "-c", script, *prepare]
+    result = subprocess.run(command, text=True, capture_output=True, check=True, cwd=root)
+    assert json.loads(result.stdout) == dict(campaign=str(path), prepared_jobs=96, executed_jobs=0)
+    data = study.read(path)
     study.verify_campaign(data)
     assert len(data["jobs"]) == 96 and sum(job["updates"] for job in data["jobs"]) == 288000
     assert not list(output.rglob("*.pt")) and not list(output.rglob("done.json"))
+    listing = subprocess.run([sys.executable, *jobs], text=True, capture_output=True, check=True, cwd=root)
+    rows = [json.loads(line) for line in listing.stdout.splitlines()]
+    assert len(rows) == 96 and all(row["status"] == "prepared" for row in rows)
+    freeze_path = output / "freeze.json"
+    assert study.read(freeze_path) == expected
     before = freeze_path.read_bytes()
-    repeated = subprocess.run(command, input=script, text=True, capture_output=True, cwd=root)
-    assert repeated.returncode != 0 and "Use new freeze and campaign paths" in repeated.stderr
+    repeated = subprocess.run(command, text=True, capture_output=True, cwd=root)
+    assert repeated.returncode == 2
     assert freeze_path.read_bytes() == before
+    assert runtime_path.read_bytes() == original
