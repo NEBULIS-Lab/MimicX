@@ -23,7 +23,15 @@
 .backend-line a, .contribution-columns a, .motion-recording > a { color: var(--rx-accent); text-underline-offset: 4px; }
 .motion-comparisons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; }
 .motion-recording { min-width: 0; }
-.motion-recording .recording-frame { aspect-ratio: 8 / 5; }
+.motion-recording .recording-frame { aspect-ratio: 12 / 5; }
+.detail-labels { display: grid; grid-template-columns: 1fr 1fr; padding-bottom: 6px; font-size: 14px; font-weight: 600; text-align: center; color: var(--rx-text); }
+.detail-labels span + span { color: var(--rx-accent); }
+.scene-evidence { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: start; margin: 24px 0 36px; }
+.scene-evidence figure, .history-evidence figure { margin: 0; min-width: 0; }
+.scene-evidence img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.scene-evidence figcaption { margin-top: 8px; color: var(--rx-muted); line-height: 1.5; }
+.history-evidence figure { max-width: 420px; }
+@media (max-width: 760px) { .scene-evidence { grid-template-columns: 1fr; } }
 #research .motion-recording .recording-frame video { object-fit: contain; }
 #research .motion-recording p { margin: 18px 0 10px; }
 .motion-recording strong { color: var(--rx-accent); }

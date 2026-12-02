@@ -96,7 +96,9 @@ def test_huggingface_links_are_in_header_and_resources():
                 "https://huggingface.co/datasets/Shuaijun/MimicX-Assets"):
         assert f'href="{url}"' in header
         assert f'href="{url}"' in resources
-    assert 'href="REPRODUCIBILITY.md"' in resources
+    rendered = 'href="https://github.com/NEBULIS-Lab/MimicX/blob/main/docs/REPRODUCIBILITY.md"'
+    assert rendered in header and rendered in resources
+    assert (WEBSITE / "REPRODUCIBILITY.md").is_file()
 
 
 def test_published_arxiv_links_are_in_header_footer_and_readme():
@@ -117,7 +119,10 @@ def test_static_hero_clean_workflow_and_four_result_plots():
     assert '<video' not in hero
     assert 'id="hero-image"' in hero
     assert 'id="method-overview"' in source
-    assert source.count('data-plot=') == 5
+    primary = source.split('class="rx-plot-grid">', 1)[1].split('<div class="rx-table-heading">', 1)[0]
+    assert primary.count('data-plot=') == 5 and 'data-plot="matched-world"' in primary
+    history = source.split('class="rx-data history-evidence"', 1)[1].split('</details>', 1)[0]
+    assert 'data-plot="direct-tennis"' in history and 'direct-tennis' not in primary
     assert 'Inspect the method. Run the loop.' not in source
     assert 'hero-video' not in (WEBSITE / 'assets/js/mimicx.js').read_text()
     for name in ('stage-human.png', 'stage-world.png', 'stage-reference.png'):
@@ -163,6 +168,8 @@ def test_rebuild_preserves_approved_hero_and_footer():
         # The publication URL changed; the approved footer layout is preserved.
         section = section.replace("https://arxiv.org/abs/2610.09055",
                                   "https://github.com/NEBULIS-Lab/shuaijun-ICLR-paper-MimicX")
+        section = section.replace("https://github.com/NEBULIS-Lab/MimicX/blob/main/docs/REPRODUCIBILITY.md",
+                                  "REPRODUCIBILITY.md")
         assert hashlib.sha256(section.encode()).hexdigest() == expected
 
 

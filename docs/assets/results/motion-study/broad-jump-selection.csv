@@ -1,0 +1,7 @@
+slot,stage,update,training_parent,retained,accepted,reason
+1,0,500,warmstart,500,True,Accepted
+2,0,1000,warmstart,500,False,Joint local/global guard
+3,0,1500,warmstart,500,False,Joint local/global guard
+4,1,2000,500,500,False,Joint local/global guard
+5,1,2500,500,2500,True,Accepted
+6,1,3000,500,2500,False,Tracking guard

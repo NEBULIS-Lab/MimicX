@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 370" role="img">
+<title>Full-horizon mean world-space body error (cm)</title>
+<g font-family="Arial,sans-serif" fill="#202126" font-size="16">
+<text x="25" y="29" >World-space body error (cm)</text>
+<path d="M26.0 54v250" stroke="#9b9fa6" stroke-dasharray="2 6"/>
+<text x="26.0" y="323" text-anchor="middle">0</text>
+<path d="M102.5 54v250" stroke="#9b9fa6" stroke-dasharray="2 6"/>
+<text x="102.5" y="323" text-anchor="middle">3</text>
+<path d="M179.0 54v250" stroke="#9b9fa6" stroke-dasharray="2 6"/>
+<text x="179.0" y="323" text-anchor="middle">6</text>
+<path d="M255.5 54v250" stroke="#9b9fa6" stroke-dasharray="2 6"/>
+<text x="255.5" y="323" text-anchor="middle">9</text>
+<path d="M332.0 54v250" stroke="#9b9fa6" stroke-dasharray="2 6"/>
+<text x="332.0" y="323" text-anchor="middle">12</text>
+<text x="26" y="72" font-weight="bold">Broad Jump</text>
+<text x="26" y="113" font-size="14">Nominal</text>
+<path d="M230.96 108H167.78" stroke="#202126" stroke-width="2"/>
+<circle cx="230.96" cy="108" r="6" fill="#30699c"/>
+<rect x="161.78" y="102" width="12" height="12" fill="#a83927"/>
+<text x="26" y="153" font-size="14">Perturbed</text>
+<path d="M229.88 148H163.50" stroke="#202126" stroke-width="2"/>
+<circle cx="229.88" cy="148" r="6" fill="#30699c"/>
+<rect x="157.50" y="142" width="12" height="12" fill="#a83927"/>
+<text x="26" y="198" font-weight="bold">Heel-and-Toe Dance</text>
+<text x="26" y="239" font-size="14">Nominal</text>
+<path d="M227.64 234H190.46" stroke="#202126" stroke-width="2"/>
+<circle cx="227.64" cy="234" r="6" fill="#30699c"/>
+<rect x="184.46" y="228" width="12" height="12" fill="#a83927"/>
+<text x="26" y="279" font-size="14">Perturbed</text>
+<path d="M221.25 274H167.60" stroke="#202126" stroke-width="2"/>
+<circle cx="221.25" cy="274" r="6" fill="#30699c"/>
+<rect x="161.60" y="268" width="12" height="12" fill="#a83927"/>
+<circle cx="31" cy="351" r="6" fill="#30699c"/>
+<text x="45" y="357" >Static Search</text>
+<rect x="186" y="345" width="12" height="12" fill="#a83927"/>
+<text x="205" y="357" >MimicX</text>
+</g></svg>

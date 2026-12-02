@@ -11,7 +11,7 @@
   <a href="https://arxiv.org/abs/2610.09055"><img src="https://img.shields.io/badge/arXiv-2610.09055-D45B4C?style=flat-square&amp;logo=arxiv&amp;logoColor=white" alt="arXiv paper" height="23"></a>
   <a href="https://huggingface.co/Shuaijun/MimicX-Policies"><img src="https://img.shields.io/badge/Hugging_Face-Policies-D45B4C?style=flat-square&amp;logo=huggingface&amp;logoColor=white" alt="Hugging Face policies" height="23"></a>
   <a href="https://huggingface.co/datasets/Shuaijun/MimicX-Assets"><img src="https://img.shields.io/badge/Hugging_Face-Assets-3B78A8?style=flat-square&amp;logo=huggingface&amp;logoColor=white" alt="Hugging Face assets" height="23"></a>
-  <a href="https://github.com/NEBULIS-Lab/shuaijun-ICLR-paper-MimicX"><img src="https://img.shields.io/badge/Paper-Source-7A7F87?style=flat-square&amp;logo=github&amp;logoColor=white" alt="Paper source" height="23"></a>
+  <a href="https://arxiv.org/src/2610.09055v2"><img src="https://img.shields.io/badge/Paper-Source-7A7F87?style=flat-square&amp;logo=arxiv&amp;logoColor=white" alt="Paper source" height="23"></a>
 </p>
 <p>
   <a href="https://github.com/NEBULIS-Lab/MimicX/actions/workflows/tests.yml"><img src="https://github.com/NEBULIS-Lab/MimicX/actions/workflows/tests.yml/badge.svg?branch=main" alt="CPU tests" height="20"></a>
@@ -68,11 +68,18 @@ refinement and execution verification. The [reproduction guide](docs/REPRODUCIBI
 organizes task inputs, backend requirements and comparison protocols in one place.
 The matched-budget motion protocol has completed a 12-motion, two-training-seed
 study with BeyondMimic/MjLab, Static Search, MimicX and released SONIC evaluation.
-Native Isaac training and refinement have a one-motion physical validation;
+Native Isaac training and refinement were validated on one motion in Isaac Lab simulation;
 the 12-motion comparison uses MjLab. See [release notes](docs/RELEASE.md) for
 the verified coverage and [method](docs/METHOD.md) for selection rules.
 
 ## Quickstart
+
+**Reproduce the paper numbers without training.** From the repository root, run
+`python3 scripts/paper_evidence.py`. It reads the released study tables, prints
+completion for all four methods, and compares nominal world-space error at
+matched completion. It also shows real accepted and protected policies, including
+the two higher-reward candidates rejected for earlier failure.
+[Data and decision rule](docs/METHOD.md#replaying-the-evidence).
 
 ### Install the core package
 

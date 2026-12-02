@@ -9,6 +9,10 @@ import subprocess
 
 import imageio_ffmpeg
 
+if __package__:
+    from .paper_evidence import motion_table
+else:
+    from paper_evidence import motion_table
 
 METHODS = {"beyond_mimic": "BeyondMimic / MjLab", "static_search": "Static Search",
            "mimicx": "MimicX", "sonic": "Released SONIC"}
@@ -16,14 +20,11 @@ METHODS = {"beyond_mimic": "BeyondMimic / MjLab", "static_search": "Static Searc
 
 def prepare(delivery, site):
     result_dir = delivery / "results/four-method-delivery-v1"
-    rows = list(csv.DictReader((result_dir / "all_tasks.csv").open()))
-    assert len(rows) == 96
-    summary = {}
-    for method in METHODS:
-        group = [r for r in rows if r["method"] == method]
-        assert len(group) == 24
-        summary[method] = dict(complete=sum(int(r["complete"]) for r in group),
-                               count=sum(int(r["count"]) for r in group))
+    with (result_dir / "all_tasks.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    _, totals = motion_table(rows)
+    summary = {method: dict(complete=done, count=count)
+               for method, (done, count) in totals.items()}
     results = site / "assets/results/motion-study"
     results.mkdir(parents=True, exist_ok=True)
     for name in ("all_tasks.csv", "native_phase_costs.csv", "four_methods.md"):

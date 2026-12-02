@@ -147,3 +147,23 @@ concerns report selection, not a newly retrained policy.
 | PPO integration | `dependencies/backend_overlay/unitree_rl_mjlab/scripts/train.py` |
 | Task objectives | `dependencies/backend_overlay/unitree_rl_mjlab/src/tasks/tracking/mdp/rewards.py` |
 | Scheduler and parity | `mimicx/runtime/hloop.py` |
+
+## Replaying the evidence
+
+From the checkout root, run `python3 scripts/paper_evidence.py` (standard library only).
+The [motion table](assets/results/motion-study/all_tasks.csv) gives 120/144 complete
+executions for BeyondMimic (MjLab), 132/144 each for Static Search and MimicX, and
+60/72 for released SONIC. World-space comparisons use complete nominal trajectories;
+collision-scene P95 comparisons use the paired pre-failure interval.
+
+The matched-budget [implementation](../mimicx/experiments/motion_study.py) couples
+`refinement_v6` (supervision proposal) to `accept_v4` (shared execution and fidelity
+guard). It checks both physical and native progress and both world and root-local
+mean and P95 on each repeat's common valid prefix. In the Broad Jump selection
+trace, the 500-update checkpoint became the next training parent after completing
+the jump. These are selection repeats, not held-out evaluations.
+
+The command also reads the [four-video decisions](assets/results/accept_protect_decisions.csv)
+and the [historical rejection case](assets/results/reward_higher_regression_rejection.csv):
+the latter records two higher rewards but worst frontiers of 677 and 689 against
+879 for the retained policy. These are recorded decisions, not a rerun of a simulator.

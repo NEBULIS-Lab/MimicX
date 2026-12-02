@@ -39,7 +39,7 @@
     <nav class="top-nav" aria-label="Project links">
       <a href="https://github.com/NEBULIS-Lab/MimicX"><img src="assets/icons/brands/github.svg" alt="">Code <span class="provider">(GitHub)</span></a>
       <a href="https://arxiv.org/abs/2610.09055" title="Read MimicX on arXiv"><img src="assets/icons/brands/arxiv.svg" alt="">Paper <span class="provider">(arXiv)</span></a>
-      <a href="REPRODUCIBILITY.md"><img src="assets/icons/brands/readthedocs.svg" alt="">Reproduce <span class="provider">(Docs)</span></a>
+      <a href="https://github.com/NEBULIS-Lab/MimicX/blob/main/docs/REPRODUCIBILITY.md"><img src="assets/icons/brands/readthedocs.svg" alt="">Reproduce <span class="provider">(Docs)</span></a>
       <a href="https://huggingface.co/Shuaijun/MimicX-Policies"><img src="assets/icons/brands/huggingface.svg" alt="">Policies <span class="provider">(Hugging Face)</span></a>
       <a href="https://huggingface.co/datasets/Shuaijun/MimicX-Assets"><img src="assets/icons/brands/huggingface.svg" alt="">Assets <span class="provider">(Hugging Face)</span></a>
     </nav>
@@ -62,7 +62,7 @@
   <div class="research-nav">
     <div class="research-nav-inner">
       <nav aria-label="Page sections">
-        <a href="#showcase">Motions &amp; scenes</a><a href="#overview">Video to policy</a><a href="#method">Method</a><a href="#policies">Rollouts</a><a href="#motion-study">Motion study</a><a href="#results">Results</a><a href="#hloop">HLoop</a>
+        <a href="#showcase">Motions &amp; scenes</a><a href="#motion-study">Matched study</a><a href="#policies">Rollouts</a><a href="#overview">Video to policy</a><a href="#method">Method</a><a href="#results">Results</a><a href="#hloop">HLoop</a>
       </nav>
       <button id="theme-toggle" class="rx-icon-button theme-switch" type="button" aria-label="Switch to light theme" title="Switch to light theme" aria-pressed="true"><span class="rx-icon icon-sun" aria-hidden="true"></span><span id="theme-label">Dark</span></button>
     </div>
@@ -82,6 +82,59 @@
       </div>
     </div>
     <div class="showcase-pagination" role="group" aria-label="Select a motion figure"></div>
+    <section id="motion-study" class="rx-section rx-band">
+      <div class="rx-container">
+        <div class="rx-heading"><h2>Tracking across twelve motions</h2><p>On 12 prepared motions, BeyondMimic (MjLab), Static Search and MimicX share references, warmstarts, 3,000 PPO continuation updates and six checkpoint-selection slots per run. Released SONIC runs on the same references without retraining.</p></div>
+        <div class="motion-comparisons">
+          <article class="recording-row motion-recording" data-policy-task="broad-jump">
+            <div class="recording-heading"><h3>Broad Jump</h3><button type="button" class="rx-icon-button recording-toggle" title="Pause Broad Jump comparison" aria-label="Pause Broad Jump comparison"><span class="rx-icon icon-pause" aria-hidden="true"></span></button></div>
+            <div class="detail-labels"><span>Static Search</span><span>MimicX</span></div>
+            <div class="recording-frame"><video controls muted playsinline loop preload="none" data-src="assets/media/motion-study/broad-jump-detail.mp4" data-original-src="assets/media/motion-study/broad-jump-detail.mp4" data-poster="assets/media/motion-study/broad-jump-detail.jpg" aria-label="Broad Jump: Static Search and MimicX on the same clock"></video></div>
+            <p>MimicX completes the jump and reduces nominal world-space mean error by <strong>30.83%</strong> and temporal-p95 error by <strong>48.90%</strong> relative to Static Search.</p>
+            <a href="assets/media/motion-study/broad-jump-detail.mp4" data-viewer="video" data-caption="Left: Static Search. Right: MimicX. Same nominal seed, spatial scale and clock.">Enlarge paired detail</a> &middot; <a href="assets/media/motion-study/broad-jump.mp4" data-viewer="video" data-caption="Broad Jump: BeyondMimic, Static Search, MimicX and released SONIC; representative nominal executions on a shared clock.">Original four-method view</a>
+          </article>
+          <article class="recording-row motion-recording" data-policy-task="heel-toe">
+            <div class="recording-heading"><h3>Heel-and-Toe Dance</h3><button type="button" class="rx-icon-button recording-toggle" title="Pause Heel-and-Toe comparison" aria-label="Pause Heel-and-Toe comparison"><span class="rx-icon icon-pause" aria-hidden="true"></span></button></div>
+            <div class="detail-labels"><span>Static Search</span><span>MimicX</span></div>
+            <div class="recording-frame"><video controls muted playsinline loop preload="none" data-src="assets/media/motion-study/heel-toe-detail.mp4" data-original-src="assets/media/motion-study/heel-toe-detail.mp4" data-poster="assets/media/motion-study/heel-toe-detail.jpg" aria-label="Heel-and-Toe Dance: Static Search and MimicX on the same clock"></video></div>
+            <p>MimicX follows the global trajectory more closely: nominal world-space mean and temporal-p95 errors decrease by <strong>18.44%</strong> and <strong>34.20%</strong> relative to Static Search.</p>
+            <a href="assets/media/motion-study/heel-toe-detail.mp4" data-viewer="video" data-caption="Left: Static Search. Right: MimicX. Same nominal seed, spatial scale and clock.">Enlarge paired detail</a> &middot; <a href="assets/media/motion-study/heel-toe.mp4" data-viewer="video" data-caption="Heel-and-Toe Dance: BeyondMimic, Static Search, MimicX and released SONIC; representative nominal executions on a shared clock.">Original four-method view</a>
+          </article>
+        </div>
+        <p class="rx-source-note">Clips show one nominal execution per method; the reductions above use all six nominal evaluations. In one <a href="assets/results/motion-study/broad-jump-selection.csv">Broad Jump selection trace</a>, targeted practice extended execution from 39&ndash;40 steps to all 336. The 500-update checkpoint became the next training parent; a later checkpoint improved tracking while keeping the full jump.</p>
+        <div class="motion-table-frame"><table class="motion-table">
+          <caption>Full-motion execution across 12 skills</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Complete evaluations</th><th scope="col">Completion rate</th><th scope="col">Complete tasks</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">BeyondMimic / MjLab</th><td>120 / 144</td><td>83.33%</td><td>10 / 12</td></tr>
+            <tr><th scope="row">Static Search</th><td>132 / 144</td><td>91.67%</td><td>11 / 12</td></tr>
+            <tr class="ours-row"><th scope="row">MimicX</th><td>132 / 144</td><td>91.67%</td><td>11 / 12</td></tr>
+            <tr><th scope="row">Released SONIC</th><td>60 / 72</td><td>83.33%</td><td>10 / 12</td></tr>
+          </tbody>
+        </table></div>
+        <p class="rx-source-note">MimicX raises completion from 83.3% to 91.7% versus BeyondMimic (MjLab). It matches Static Search on completion, including all 12 Broad Jump evaluations. Counts combine nominal and perturbed starts: three repeats per condition for each of two PPO training seeds, or one released SONIC policy.</p>
+        <details class="rx-data motion-detail"><summary>All 12 motions, training costs and protocol</summary>
+          <div class="motion-table-frame"><table class="motion-table motion-task-table"><caption>Complete evaluations, nominal and perturbed combined</caption><thead><tr><th scope="col">Motion</th><th scope="col">BeyondMimic</th><th scope="col">Static Search</th><th scope="col">MimicX</th><th scope="col">SONIC</th></tr></thead><tbody id="motion-completion-rows">
+<tr><th scope="row">Turn and Jog</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
+<tr><th scope="row">Side Step</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
+<tr><th scope="row">Forward Jog</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
+<tr><th scope="row">Rubbing Eyes</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
+<tr><th scope="row">Praying/Salute</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
+<tr><th scope="row">Heel-and-Toe Dance</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
+<tr><th scope="row">Crouch Transition</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
+<tr><th scope="row">Pointing Down</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
+<tr><th scope="row">Dodge Backward</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
+<tr><th scope="row">Injured-Torso Walk</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
+<tr><th scope="row">Broad Jump</th><td>0/12</td><td>12/12</td><td>12/12</td><td>0/6</td></tr>
+<tr><th scope="row">Get-up</th><td>0/12</td><td>0/12</td><td>0/12</td><td>0/6</td></tr>
+</tbody></table></div>
+          <div class="motion-table-frame"><table class="motion-table"><caption>Measured training-phase costs across all tasks and seeds</caption><thead><tr><th scope="col">Phase</th><th scope="col">PPO updates</th><th scope="col">Assigned-GPU hours</th></tr></thead><tbody><tr><th scope="row">Shared warmstarts</th><td>72,000</td><td>35.62</td></tr><tr><th scope="row">BeyondMimic continuation</th><td>72,000</td><td>42.50</td></tr><tr><th scope="row">Static Search continuation</th><td>72,000</td><td>42.91</td></tr><tr class="ours-row"><th scope="row">MimicX continuation</th><td>72,000</td><td>42.71</td></tr></tbody></table></div>
+          <p>Training-phase wall times include their evaluation overhead; shared warmstarts are counted once. Released SONIC required 1.136 assigned-GPU hours for 72 final evaluations; its upstream pretraining cost is not included. Static Search tests fixed supervision alternatives, while MimicX uses execution feedback to propose updates and protect its current policy.</p>
+          <p><a href="assets/results/motion-study/all_tasks.csv">All task-level metrics (CSV)</a> &middot; <a href="assets/results/motion-study/native_phase_costs.csv">Measured training costs (CSV)</a> &middot; <a href="assets/results/motion-study/four_methods.md">Full comparison and metric definitions</a> &middot; <a href="CONFIRMATION.md">Training and evaluation protocol</a></p>
+        </details>
+      </div>
+    </section>
+
     <section id="policies" class="rx-section rx-band">
       <div class="rx-container">
         <div class="rx-heading"><h2>Recorded execution</h2><p class="rx-policy-summary">The original input and four robot executions share a source timeline and camera. BeyondMimic and SONIC show median-error recordings from their valid complete runs. MimicX shows its previously selected best recording after additional policy continuation. See the <a href="#motion-study">matched-budget study</a> for repeated evaluations. Solid robots show policy execution; translucent references are blue for Fixed Reference, purple for BeyondMimic, green for SONIC and coral for MimicX.</p></div>
@@ -164,7 +217,7 @@
         <article class="recording-row terrain-row" data-policy-task="parkour" data-sync="independent" aria-labelledby="recording-parkour">
           <div class="recording-heading"><h4 id="recording-parkour">Parkour</h4><div class="recording-tools"><a href="assets/media/terrain-release/parkour-mpc.mp4" data-viewer="video" data-caption="Parkour: MimicX + MPC, locally retimed 5.38 s: robot joint control in a diagnostic control demonstration.">Full clip</a><button type="button" class="rx-icon-button recording-toggle" title="Pause Parkour recordings" aria-label="Pause Parkour recordings"><span class="rx-icon icon-pause" aria-hidden="true"></span></button></div></div>
           <div class="recording-grid" role="group" aria-label="Parkour: human input and hybrid control" tabindex="0">
-            <figure data-method="input"><div class="recording-frame"><video controls muted playsinline loop preload="none" aria-label="Human input" data-src="assets/media/previews/terrain-release--parkour-input.mp4" data-original-src="assets/media/terrain-release/parkour-input.mp4" data-poster="assets/media/terrain-release/parkour-input.jpg"></video></div><figcaption><span>Human input<small>Source excerpt</small></span><a class="rx-icon-button" href="assets/media/terrain-release/parkour-input.mp4" data-viewer="video" data-caption="Parkour: Human input. MimicX + MPC, locally retimed 5.38 s: robot joint control in a diagnostic control demonstration." aria-label="Enlarge Human input" title="Enlarge Human input"><span class="rx-icon icon-maximize" aria-hidden="true"></span></a></figcaption></figure>
+            <figure data-method="input"><div class="recording-frame"><video controls muted playsinline loop preload="none" aria-label="Human input" data-src="assets/media/previews/terrain-release--parkour-input.mp4" data-original-src="assets/media/terrain-release/parkour-input.mp4" data-poster="assets/media/terrain-release/parkour-input.jpg"></video></div><figcaption><span>Human input<small>Source excerpt</small></span><a class="rx-icon-button" href="assets/media/terrain-release/parkour-input.mp4" data-viewer="video" data-caption="Parkour: original human input, 4.47 seconds. The robot demonstration uses a separate, retimed clock." aria-label="Enlarge Human input" title="Enlarge Human input"><span class="rx-icon icon-maximize" aria-hidden="true"></span></a></figcaption></figure>
             <figure data-method="ours"><div class="recording-frame"><video controls muted playsinline loop preload="none" aria-label="MimicX + MPC" data-src="assets/media/previews/terrain-release--parkour-mpc.mp4" data-original-src="assets/media/terrain-release/parkour-mpc.mp4" data-poster="assets/media/terrain-release/parkour-mpc.jpg"></video></div><figcaption><span>MimicX + MPC<small>269 steps; joint control</small></span><a class="rx-icon-button" href="assets/media/terrain-release/parkour-mpc.mp4" data-viewer="video" data-caption="Parkour: MimicX + MPC, locally retimed 5.38 s: robot joint control in a diagnostic control demonstration." aria-label="Enlarge MimicX + MPC" title="Enlarge MimicX + MPC"><span class="rx-icon icon-maximize" aria-hidden="true"></span></a></figcaption></figure>
           </div>
           <p class="recording-note">MimicX + MPC, locally retimed 5.38 s: robot joint control in a diagnostic control demonstration.</p>
@@ -240,62 +293,16 @@
       </div>
     </section>
 
-    <section id="motion-study" class="rx-section rx-band">
-      <div class="rx-container">
-        <div class="rx-heading"><h2>Refinement across motion skills</h2><p>On 12 prepared motions, BeyondMimic (MjLab), Static Search and MimicX share references, warmstarts, 3,000 PPO continuation updates and six checkpoint-selection slots per run. Released SONIC runs on the same references without retraining.</p></div>
-        <div class="motion-comparisons">
-          <article class="recording-row motion-recording" data-policy-task="broad-jump">
-            <div class="recording-heading"><h3>Broad Jump</h3><button type="button" class="rx-icon-button recording-toggle" title="Pause Broad Jump comparison" aria-label="Pause Broad Jump comparison"><span class="rx-icon icon-pause" aria-hidden="true"></span></button></div>
-            <div class="recording-frame"><video controls muted playsinline loop preload="none" data-src="assets/media/motion-study/broad-jump-preview.mp4" data-original-src="assets/media/motion-study/broad-jump.mp4" data-poster="assets/media/motion-study/broad-jump.jpg" aria-label="Broad Jump: four methods on one fixed timeline"></video></div>
-            <p>MimicX completes the jump and reduces nominal world-space mean error by <strong>30.83%</strong> and temporal-p95 error by <strong>48.90%</strong> relative to Static Search.</p>
-            <a href="assets/media/motion-study/broad-jump.mp4" data-viewer="video" data-caption="Broad Jump: BeyondMimic, Static Search, MimicX and released SONIC; representative nominal executions on a shared clock.">View full-resolution comparison</a>
-          </article>
-          <article class="recording-row motion-recording" data-policy-task="heel-toe">
-            <div class="recording-heading"><h3>Heel-and-Toe Dance</h3><button type="button" class="rx-icon-button recording-toggle" title="Pause Heel-and-Toe comparison" aria-label="Pause Heel-and-Toe comparison"><span class="rx-icon icon-pause" aria-hidden="true"></span></button></div>
-            <div class="recording-frame"><video controls muted playsinline loop preload="none" data-src="assets/media/motion-study/heel-toe-preview.mp4" data-original-src="assets/media/motion-study/heel-toe.mp4" data-poster="assets/media/motion-study/heel-toe.jpg" aria-label="Heel-and-Toe Dance: four methods on one fixed timeline"></video></div>
-            <p>MimicX follows the global trajectory more closely: nominal world-space mean and temporal-p95 errors decrease by <strong>18.44%</strong> and <strong>34.20%</strong> relative to Static Search.</p>
-            <a href="assets/media/motion-study/heel-toe.mp4" data-viewer="video" data-caption="Heel-and-Toe Dance: BeyondMimic, Static Search, MimicX and released SONIC; representative nominal executions on a shared clock.">View full-resolution comparison</a>
-          </article>
-        </div>
-        <p class="rx-source-note">Clips show one nominal execution per method; the reductions above use all six nominal evaluations. In one Broad Jump selection trace, targeted practice extended execution from 39&ndash;40 steps to all 336. The 500-update checkpoint became the next training parent; a later checkpoint improved tracking while keeping the full jump.</p>
-        <div class="motion-table-frame"><table class="motion-table">
-          <caption>Full-motion execution across 12 skills</caption>
-          <thead><tr><th scope="col">Method</th><th scope="col">Complete evaluations</th><th scope="col">Completion rate</th><th scope="col">Complete tasks</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">BeyondMimic / MjLab</th><td>120 / 144</td><td>83.33%</td><td>10 / 12</td></tr>
-            <tr><th scope="row">Static Search</th><td>132 / 144</td><td>91.67%</td><td>11 / 12</td></tr>
-            <tr class="ours-row"><th scope="row">MimicX</th><td>132 / 144</td><td>91.67%</td><td>11 / 12</td></tr>
-            <tr><th scope="row">Released SONIC</th><td>60 / 72</td><td>83.33%</td><td>10 / 12</td></tr>
-          </tbody>
-        </table></div>
-        <p class="rx-source-note">MimicX raises completion from 83.3% to 91.7% versus BeyondMimic (MjLab). It matches Static Search on completion, including all 12 Broad Jump evaluations. Counts combine nominal and perturbed starts: three repeats per condition for each of two PPO training seeds, or one released SONIC policy.</p>
-        <details class="rx-data motion-detail"><summary>All 12 motions, training costs and protocol</summary>
-          <div class="motion-table-frame"><table class="motion-table motion-task-table"><caption>Complete evaluations, nominal and perturbed combined</caption><thead><tr><th scope="col">Motion</th><th scope="col">BeyondMimic</th><th scope="col">Static Search</th><th scope="col">MimicX</th><th scope="col">SONIC</th></tr></thead><tbody id="motion-completion-rows">
-<tr><th scope="row">Turn and Jog</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
-<tr><th scope="row">Side Step</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
-<tr><th scope="row">Forward Jog</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
-<tr><th scope="row">Rubbing Eyes</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
-<tr><th scope="row">Praying/Salute</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
-<tr><th scope="row">Heel-and-Toe Dance</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
-<tr><th scope="row">Crouch Transition</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
-<tr><th scope="row">Pointing Down</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
-<tr><th scope="row">Dodge Backward</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
-<tr><th scope="row">Injured-Torso Walk</th><td>12/12</td><td>12/12</td><td>12/12</td><td>6/6</td></tr>
-<tr><th scope="row">Broad Jump</th><td>0/12</td><td>12/12</td><td>12/12</td><td>0/6</td></tr>
-<tr><th scope="row">Get-up</th><td>0/12</td><td>0/12</td><td>0/12</td><td>0/6</td></tr>
-</tbody></table></div>
-          <div class="motion-table-frame"><table class="motion-table"><caption>Measured training-phase costs across all tasks and seeds</caption><thead><tr><th scope="col">Phase</th><th scope="col">PPO updates</th><th scope="col">Assigned-GPU hours</th></tr></thead><tbody><tr><th scope="row">Shared warmstarts</th><td>72,000</td><td>35.62</td></tr><tr><th scope="row">BeyondMimic continuation</th><td>72,000</td><td>42.50</td></tr><tr><th scope="row">Static Search continuation</th><td>72,000</td><td>42.91</td></tr><tr class="ours-row"><th scope="row">MimicX continuation</th><td>72,000</td><td>42.71</td></tr></tbody></table></div>
-          <p>Training-phase wall times include their evaluation overhead; shared warmstarts are counted once. Released SONIC required 1.136 assigned-GPU hours for 72 final evaluations; its upstream pretraining cost is not included. Static Search tests fixed supervision alternatives, while MimicX uses execution feedback to propose updates and protect its current policy.</p>
-          <p><a href="assets/results/motion-study/all_tasks.csv">All task-level metrics (CSV)</a> &middot; <a href="assets/results/motion-study/native_phase_costs.csv">Measured training costs (CSV)</a> &middot; <a href="assets/results/motion-study/four_methods.md">Full comparison and metric definitions</a> &middot; <a href="CONFIRMATION.md">Training and evaluation protocol</a></p>
-        </details>
-      </div>
-    </section>
 
     <section id="results" class="rx-section rx-band">
       <div class="rx-container">
         <div class="rx-heading"><h2>Tracking quality and execution</h2><p>With matched continuation budgets across five collision scenes, full-motion completion rose from 9/15 to 12/15. Forest Traversal went from 0/3 to 3/3 complete 404-step runs. Earlier video experiments below show how individual supervision components affect training and tracking.</p></div>
+        <div class="scene-evidence">
+          <figure><div class="detail-labels"><span>Fixed Reference</span><span>MimicX</span></div><a href="assets/media/motion-study/forest-detail.mp4" data-viewer="video" data-caption="Forest Traversal: matched continuation recordings, evaluation seed 2002."><img loading="lazy" width="960" height="400" src="assets/media/motion-study/forest-detail.jpg" alt="Side-by-side executions crossing the narrow support in Forest Traversal"></a><figcaption><strong><a href="assets/media/motion-study/forest-detail.mp4" data-viewer="video">Play Forest Traversal</a></strong> &middot; Seed 2002, same crop and clock. The full recordings are shown; the scored horizons across repeats are 39 and 404 steps.</figcaption></figure>
+          <figure><a href="assets/media/motion-study/stair-ascent.png" data-viewer="image" data-caption="Stair Ascent: paired policy states at 1.8, 4.5 and 7.2 seconds."><img loading="lazy" width="809" height="594" src="assets/media/motion-study/stair-ascent.png" alt="Three matched times on the stairs; Fixed Reference above and MimicX below"></a><figcaption><strong>Stair Ascent</strong> &middot; Both methods completed all three evaluations. On their shared interval, body P95 fell from 21.1 to 18.6 cm.</figcaption></figure>
+        </div>
         <div class="rx-plot-grid">
-          <figure class="result-plot"><a href="assets/media/evidence/direct-tennis-dark.svg" data-viewer="image"><picture><source media="(min-width: 0px)" data-plot-mobile="direct-tennis-mobile" srcset="assets/media/evidence/direct-tennis-mobile-dark.svg"><img data-plot="direct-tennis" loading="lazy" src="assets/media/evidence/direct-tennis-dark.svg" alt="Tennis body error: MimicX 5.54 cm, BeyondMimic MjLab 13.65 cm, Fixed Reference 15.14 cm and SONIC 23.60 cm"></picture></a><figcaption><strong>Tennis on a shared reference</strong><span>Earlier 518-frame comparison at 50 Hz. MimicX lowers root-local body error by 59.4% versus BeyondMimic (MjLab). Three runs per method; diamonds and bars show means and sample SD.</span></figcaption></figure>
+          <figure class="result-plot"><a href="assets/media/evidence/matched-world-dark.svg" data-viewer="image"><img data-plot="matched-world" loading="lazy" src="assets/media/evidence/matched-world-dark.svg" alt="Mean world-space error for Static Search and MimicX on Broad Jump and Heel-and-Toe Dance under nominal and perturbed starts"></a><figcaption><strong>Precision at matched completion</strong><span>Both policies completed all evaluations on these motions. Each point averages six full trajectories in one starting condition. Smaller world-space error is better.</span></figcaption></figure>
           <figure class="result-plot"><a href="assets/media/evidence/scene-gains-dark.svg" data-viewer="image"><picture><source media="(min-width: 0px)" data-plot-mobile="scene-gains-mobile" srcset="assets/media/evidence/scene-gains-mobile-dark.svg"><img data-plot="scene-gains" loading="lazy" src="assets/media/evidence/scene-gains-dark.svg" alt="Body and root p95 errors decrease across five collision-scene tasks"></picture></a><figcaption><strong>Refinement across collision scenes</strong><span class="rx-legend"><span class="legend-item"><i class="legend-coral"></i>Body</span><span class="legend-item"><i class="legend-teal square"></i>Root</span></span><span>Error reductions over matched pre-failure prefixes. One training seed, three evaluation seeds per task; equal continuation budgets.</span></figcaption></figure>
           <figure class="result-plot"><a href="assets/media/evidence/execution-horizon-dark.svg" data-viewer="image"><picture><source media="(min-width: 0px)" data-plot-mobile="execution-horizon-mobile" srcset="assets/media/evidence/execution-horizon-mobile-dark.svg"><img data-plot="execution-horizon" loading="lazy" src="assets/media/evidence/execution-horizon-dark.svg" alt="First-failure horizon for all twelve paired task and continuation-seed trials"></picture></a><figcaption><strong>Longer execution from video</strong><span class="rx-legend"><span class="legend-item"><i class="legend-blue"></i>Fixed Reference</span><span class="legend-item"><i class="legend-coral square"></i>MimicX</span></span><span>Four-video component study, three seed pairs per task. Each point is the worst repeat; 801 denotes no failure within 800 steps.</span></figcaption></figure>
           <figure class="result-plot"><a href="assets/media/evidence/feedback-time-dark.svg" data-viewer="image"><picture><source media="(min-width: 0px)" data-plot-mobile="feedback-time-mobile" srcset="assets/media/evidence/feedback-time-mobile-dark.svg"><img data-plot="feedback-time" loading="lazy" src="assets/media/evidence/feedback-time-dark.svg" alt="Five feedback workload timings per executor, with median markers"></picture></a><figcaption><strong>Shorter feedback cycles</strong><span>Five repeats of the same fixed-policy workload per executor. HLoop delivers a 1.945&times; median speedup over sequential execution, with the same selection in every repeat.</span></figcaption></figure>
@@ -318,6 +325,9 @@
           </table>
         </div>
         <p class="rx-source-note"><a href="assets/results/PROTOCOL.md">Component protocol:</a> three 250-update candidates for MimicX versus one continuation for each control. Tennis and Football share the original reference; MimicX used repaired references for Dance and Kung Fu. These are the original evaluations, separate from the later videos above.</p>
+        <details class="rx-data history-evidence"><summary>Earlier Tennis experiment: 518-frame reference</summary>
+          <figure class="result-plot"><a href="assets/media/evidence/direct-tennis-dark.svg" data-viewer="image"><picture><source media="(min-width: 0px)" data-plot-mobile="direct-tennis-mobile" srcset="assets/media/evidence/direct-tennis-mobile-dark.svg"><img data-plot="direct-tennis" loading="lazy" src="assets/media/evidence/direct-tennis-dark.svg" alt="Tennis body error: MimicX 5.54 cm, BeyondMimic MjLab 13.65 cm, Fixed Reference 15.14 cm and SONIC 23.60 cm"></picture></a><figcaption><strong>Tennis Swing, historical protocol</strong><span>518 frames at 50 Hz; these checkpoints are not the recordings shown above. MimicX lowers root-local body error by 59.4% versus BeyondMimic (MjLab). Three runs per method; diamonds and bars show means and sample SD.</span></figcaption></figure>
+        </details>
         <details class="rx-data"><summary>Numerical data &amp; evaluation protocols</summary><p>The component records include every method. Verification accepted all six Tennis and Football refinements and retained all six Dance and Kung Fu incumbent policies.</p><div id="result-downloads">
 <a href="assets/results/accept_protect_decisions.csv">accept protect decisions (CSV)</a>
 <a href="assets/results/additional_video_tasks.csv">additional video tasks (CSV)</a>
@@ -361,7 +371,7 @@
     <div class="container research-width">
       <div class="footer-primary">
         <a class="footer-brand" href="#top">MimicX</a>
-        <nav class="footer-links" aria-label="Release resources"><a href="https://github.com/NEBULIS-Lab/MimicX">Code</a><a href="https://arxiv.org/abs/2610.09055">Paper</a><a href="REPRODUCIBILITY.md">Reproduce</a><a href="https://huggingface.co/Shuaijun/MimicX-Policies">Policies</a><a href="https://huggingface.co/datasets/Shuaijun/MimicX-Assets">Assets</a></nav>
+        <nav class="footer-links" aria-label="Release resources"><a href="https://github.com/NEBULIS-Lab/MimicX">Code</a><a href="https://arxiv.org/abs/2610.09055">Paper</a><a href="https://github.com/NEBULIS-Lab/MimicX/blob/main/docs/REPRODUCIBILITY.md">Reproduce</a><a href="https://huggingface.co/Shuaijun/MimicX-Policies">Policies</a><a href="https://huggingface.co/datasets/Shuaijun/MimicX-Assets">Assets</a></nav>
       </div>
       <p class="footer-note">MimicX &middot; Policy-in-the-Loop Supervision Refinement for Video-Driven Humanoid Motion Tracking</p>
     </div>
